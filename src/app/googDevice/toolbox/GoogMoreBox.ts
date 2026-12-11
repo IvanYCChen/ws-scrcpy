@@ -240,9 +240,11 @@ export class GoogMoreBox {
         this.holder = moreBox;
     }
 
-    private onViewVideoResize = (size: Size): void => {
-        // padding: 10px
-        this.holder.style.width = `${size.width - 2 * 10}px`;
+    private onViewVideoResize = (): void => {
+        // Width is handled by CSS (.more-box spans the video area). The video size
+        // is in device pixels (see StreamClientScrcpy.getMaxSize), so using it as a
+        // CSS width would overflow the screen on high-DPI phones.
+        this.holder.style.removeProperty('width');
     };
 
     private onVideoSettings = (videoSettings: VideoSettings): void => {
