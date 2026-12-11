@@ -439,8 +439,15 @@ export class StreamClientScrcpy
             return;
         }
         const body = document.body;
-        const width = (body.clientWidth - this.controlButtons.clientWidth) & ~15;
-        const height = body.clientHeight & ~15;
+        // clientWidth/clientHeight are CSS pixels. On high-DPI screens (phones are
+        // typically 2x-3x) encoding at CSS size makes the browser upscale the
+        // video and it looks blurry, so request the stream in physical pixels.
+        // The video/touch layers are CSS-sized (100% + object-fit: contain), so a
+        // larger stream is simply displayed sharper. The device caps it at its
+        // own screen resolution.
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const width = Math.round((body.clientWidth - this.controlButtons.clientWidth) * dpr) & ~15;
+        const height = Math.round(body.clientHeight * dpr) & ~15;
         return new Size(width, height);
     }
 
